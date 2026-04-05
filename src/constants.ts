@@ -1,4 +1,4 @@
-import { Dish } from './types';
+import { Dish, Category } from './types';
 
 export const INITIAL_DISHES: Dish[] = [
   {
@@ -102,7 +102,23 @@ export const INITIAL_DISHES: Dish[] = [
   },
 ];
 
-export const CATEGORIES = ['Todos', 'Entrantes', 'Principales', 'Postres', 'Bebidas'];
+export const CATEGORIES: readonly Category[] = ['Todos', 'Entrantes', 'Principales', 'Postres', 'Bebidas'] as const;
+
+export const TABLE_DATA = [
+  { id: 't1', number: 1, capacity: 2, position: { x: 20, y: 20 } },
+  { id: 't2', number: 2, capacity: 2, position: { x: 50, y: 20 } },
+  { id: 't3', number: 3, capacity: 4, position: { x: 80, y: 20 } },
+  { id: 't4', number: 4, capacity: 4, position: { x: 20, y: 50 } },
+  { id: 't5', number: 5, capacity: 6, position: { x: 50, y: 50 } },
+  { id: 't6', number: 6, capacity: 4, position: { x: 80, y: 50 } },
+  { id: 't7', number: 7, capacity: 2, position: { x: 20, y: 80 } },
+  { id: 't8', number: 8, capacity: 2, position: { x: 50, y: 80 } },
+  { id: 't9', number: 9, capacity: 8, position: { x: 80, y: 80 } },
+];
+
+export const TIME_SLOTS = [
+  '13:00', '14:30', '16:00', '19:00', '20:30', '22:00'
+];
 
 export const formatPrice = (price: number) => {
   return `$${new Intl.NumberFormat('es-CL').format(price)}`;

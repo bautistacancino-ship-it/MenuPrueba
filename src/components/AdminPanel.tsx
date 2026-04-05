@@ -1,24 +1,35 @@
 import React, { useState, useMemo } from 'react';
-import { Dish, Category } from '../types';
-import { CATEGORIES, formatPrice } from '../constants';
+import { Dish, Category, Reservation } from '../types';
+import { CATEGORIES, formatPrice, TABLE_DATA } from '../constants';
 import { 
   Plus, Trash2, Edit2, X, Save, LayoutDashboard, 
   ListFilter, PieChart, Package, Star, Award, 
-  AlertCircle, CheckCircle2, ChevronRight, Eye
+  AlertCircle, CheckCircle2, ChevronRight, Eye,
+  CalendarCheck, Clock, Users, MapPin
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 interface AdminPanelProps {
   dishes: Dish[];
+  reservations: Reservation[];
   onAdd: (dish: Dish) => void;
   onUpdate: (dish: Dish) => void;
   onDelete: (id: string) => void;
+  onDeleteReservation: (id: string) => void;
   onClose: () => void;
 }
 
-type AdminTab = 'overview' | 'inventory' | 'categories';
+type AdminTab = 'overview' | 'inventory' | 'categories' | 'reservations';
 
-export default function AdminPanel({ dishes, onAdd, onUpdate, onDelete, onClose }: AdminPanelProps) {
+export default function AdminPanel({ 
+  dishes, 
+  reservations,
+  onAdd, 
+  onUpdate, 
+  onDelete, 
+  onDeleteReservation,
+  onClose 
+}: AdminPanelProps) {
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
   const [editingDish, setEditingDish] = useState<Dish | null>(null);
   const [isAdding, setIsAdding] = useState(false);
@@ -118,6 +129,12 @@ export default function AdminPanel({ dishes, onAdd, onUpdate, onDelete, onClose 
             >
               <ListFilter size={18} /> <span className="text-sm font-bold">Categorías</span>
             </button>
+            <button 
+              onClick={() => setActiveTab('reservations')}
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all whitespace-nowrap ${activeTab === 'reservations' ? 'bg-gold text-white' : 'hover:bg-white/10 text-white/60'}`}
+            >
+              <CalendarCheck size={18} /> <span className="text-sm font-bold">Reservas</span>
+            </button>
           </nav>
 
           <div className="mt-auto hidden md:block">
@@ -139,6 +156,7 @@ export default function AdminPanel({ dishes, onAdd, onUpdate, onDelete, onClose 
                 {activeTab === 'overview' && 'Vista General'}
                 {activeTab === 'inventory' && 'Gestión de Productos'}
                 {activeTab === 'categories' && 'Configuración de Menú'}
+                {activeTab === 'reservations' && 'Log de Reservas'}
               </h2>
             </div>
             <button onClick={onClose} className="p-2 hover:bg-dark/5 rounded-full transition-colors">
@@ -438,6 +456,83 @@ export default function AdminPanel({ dishes, onAdd, onUpdate, onDelete, onClose 
                     <p className="text-xs text-dark/40 italic mt-6">
                       * Las categorías están predefinidas en esta versión. Conecta una base de datos real para editarlas dinámicamente.
                     </p>
+                  </div>
+                </motion.div>
+              )}
+
+              {activeTab === 'reservations' && (
+                <motion.div 
+                  key="reservations"
+                  initial={{ opacity: 0, x: 20 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -20 }}
+                  className="space-y-6"
+                >
+                  <div className="flex justify-between items-center bg-white p-8 rounded-3xl shadow-sm border border-dark/5">
+                    <div>
+                      <h4 className="font-serif text-2xl font-bold text-dark">Log de Reservas</h4>
+                      <p className="text-dark/40 text-sm">Registro cronológico de clientes y mesas</p>
+                    </div>
+                    <div className="bg-gold/10 text-gold px-6 py-3 rounded-2xl text-xs font-bold uppercase tracking-widest flex items-center gap-2">
+                      <CalendarCheck size={16} />
+                      {reservations.length} Reservas Totales
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    {reservations.length === 0 ? (
+                      <div className="py-20 text-center bg-white rounded-3xl border border-dark/5 shadow-sm">
+                        <CalendarCheck size={48} className="mx-auto text-dark/10 mb-4" />
+                        <p className="text-dark/40 font-medium">No hay reservas registradas todavía.</p>
+                      </div>
+                    ) : (
+                      [...reservations].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map(res => (
+                        <div key={res.id} className="bg-white p-6 rounded-3xl border border-dark/5 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row justify-between gap-6">
+                          <div className="space-y-3">
+                            <div className="flex items-center gap-3">
+                              <div className="w-10 h-10 bg-dark text-white rounded-full flex items-center justify-center font-bold">
+                                {res.customerName.charAt(0)}
+                              </div>
+                              <div>
+                                <p className="font-bold text-dark">{res.customerName}</p>
+                                <p className="text-xs text-dark/40">{res.contact}</p>
+                              </div>
+                            </div>
+                            <div className="flex flex-wrap gap-4">
+                              <div className="flex items-center gap-1.5 text-xs font-medium text-dark/60">
+                                <CalendarCheck size={14} className="text-gold" />
+                                <span>{res.date}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-xs font-medium text-dark/60">
+                                <Clock size={14} className="text-gold" />
+                                <span>{res.timeSlot} — {res.endTime}</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-xs font-medium text-dark/60">
+                                <Users size={14} className="text-gold" />
+                                <span>{res.peopleCount} Personas</span>
+                              </div>
+                              <div className="flex items-center gap-1.5 text-xs font-medium text-dark/60">
+                                <MapPin size={14} className="text-gold" />
+                                <span>Mesa {TABLE_DATA.find(t => t.id === res.tableId)?.number}</span>
+                              </div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 border-t md:border-t-0 md:border-l border-dark/5 pt-4 md:pt-0 md:pl-6">
+                            <div className="text-right hidden md:block">
+                              <p className="text-[10px] font-bold text-dark/20 uppercase tracking-widest mb-1">ID Reserva</p>
+                              <p className="text-xs font-mono text-dark/40">{res.id}</p>
+                            </div>
+                            <button 
+                              onClick={() => onDeleteReservation(res.id)}
+                              className="p-3 text-red-500 hover:bg-red-50 rounded-xl transition-all"
+                              title="Eliminar Reserva"
+                            >
+                              <Trash2 size={20} />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </motion.div>
               )}
